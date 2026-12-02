@@ -4,7 +4,9 @@ All notable changes to the **Material Thermostat Card** are documented here. Thi
 project adheres to [Semantic Versioning](https://semver.org/) and the format of
 [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased]
+## [1.11.2-improved.1] — 2026-12-02
+
+First fork release, based on upstream v1.11.2.
 
 ### Added
 

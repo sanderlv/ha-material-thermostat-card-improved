@@ -1,4 +1,15 @@
-# Material Thermostat Card
+# Material Thermostat Card Improved
+
+> A fork of [lageorgem/ha-material-thermostat-card](https://github.com/lageorgem/ha-material-thermostat-card)
+> that follows the upstream card and adds:
+>
+> - `select` entities in the `input-select` feature, e.g. ESPHome vane selects
+>   ([upstream PR #7](https://github.com/lageorgem/ha-material-thermostat-card/pull/7))
+> - the `current_temperature_entity` card option
+>
+> The card type stays `custom:material-thermostat-card`, so existing dashboards keep working.
+> Install it **instead of** the upstream card, not next to it. Versions are
+> `<upstream version>-improved.<n>`; see the [changelog](CHANGELOG.md).
 
 A [Home Assistant](https://www.home-assistant.io/) Lovelace **thermostat card** built for
 **Material 3 Expressive** — a draggable Google Home / Nest‑style temperature dial plus a fully
