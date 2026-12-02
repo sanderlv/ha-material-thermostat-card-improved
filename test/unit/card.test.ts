@@ -1524,6 +1524,81 @@ describe('material-thermostat-card', () => {
       expect(dial(el).current).to.equal(24); // climateState default current_temperature
     });
 
+    describe('current_temperature_entity', () => {
+      const S = 'sensor.room_temperature';
+
+      async function mountSensor(
+        extra: Record<string, unknown>,
+        reading: string,
+        sensorUnit?: string,
+        systemUnit = '°C'
+      ) {
+        const el = document.createElement('material-thermostat-card') as any;
+        track(el);
+        el.setConfig(baseConfig({ current_temperature_entity: S, ...extra }));
+        el.hass = makeHass(
+          {
+            [ENTITY]: climateState({ current_temperature: 24 }),
+            [S]: entityState(S, reading, sensorUnit ? { unit_of_measurement: sensorUnit } : {}),
+            [T]: entityState(T, '30', { unit_of_measurement: '°C' }),
+            [H]: entityState(H, '60'),
+          },
+          { config: { unit_system: { temperature: systemUnit } } as any }
+        );
+        document.body.appendChild(el);
+        await el.updateComplete;
+        return el;
+      }
+
+      it('shows the sensor instead of the climate current_temperature', async () => {
+        const el = await mountSensor({}, '21.7', '°C');
+        expect(dial(el).current).to.equal(21.7);
+      });
+
+      it('keeps the exact reading when sensor and system units match', async () => {
+        const el = await mountSensor({}, '71.3', '°F', '°F');
+        expect(dial(el).current).to.equal(71.3);
+      });
+
+      it('converts the sensor reading to the system unit', async () => {
+        const el = await mountSensor({}, '71.6', '°F', '°C');
+        expect(dial(el).current).to.be.closeTo(22, 1e-6);
+      });
+
+      it('falls back to the climate current_temperature when the sensor is not numeric', async () => {
+        const el = await mountSensor({}, 'unavailable', '°C');
+        expect(dial(el).current).to.equal(24);
+      });
+
+      it('falls back to the climate current_temperature when the sensor does not exist', async () => {
+        const el = track(await mount(baseConfig({ current_temperature_entity: 'sensor.missing' })));
+        expect(dial(el).current).to.equal(24);
+      });
+
+      it('lets an enabled feels-like value win over the sensor', async () => {
+        const el = await mountSensor(
+          { feels_like: { temperature: T, humidity: H, show_as_current: true } },
+          '21.7',
+          '°C'
+        );
+        expect(dial(el).current).to.be.closeTo(feelsLikeC(30, 60), 1e-6);
+      });
+
+      it('uses the sensor when feels-like is enabled but cannot be computed', async () => {
+        const el = await mountSensor(
+          { feels_like: { temperature: T, humidity: 'sensor.missing', show_as_current: true } },
+          '21.7',
+          '°C'
+        );
+        expect(dial(el).current).to.equal(21.7);
+      });
+
+      it('tracks the sensor for re-render', async () => {
+        const el = await mountSensor({}, '21.7', '°C');
+        expect((el as any)._trackedEntityIds()).to.include.members([ENTITY, S]);
+      });
+    });
+
     it('tracks the feels-like sensors for re-render', async () => {
       const el = await mountFeels({ temperature: T, humidity: H, show_as_current: true });
       const ids = (el as any)._trackedEntityIds();
