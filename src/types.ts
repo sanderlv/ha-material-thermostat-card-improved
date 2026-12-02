@@ -215,6 +215,12 @@ export interface MaterialThermostatCardConfig extends LovelaceCardConfig {
   font?: 'rounded' | 'theme';
   /** Show the current room temperature as the large primary number. */
   show_current_as_primary?: boolean;
+  /**
+   * Temperature sensor shown as the dial's current temperature instead of the
+   * entity's own `current_temperature`. The feels-like value still wins when
+   * `feels_like.show_as_current` is enabled and both of its sensors read.
+   */
+  current_temperature_entity?: string;
   /** "Feels-like" temperature/humidity sensors (shared by the comfort feature). */
   feels_like?: FeelsLikeConfig;
   features?: FeatureConfig[];

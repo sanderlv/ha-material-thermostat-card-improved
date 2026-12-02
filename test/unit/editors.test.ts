@@ -223,10 +223,33 @@ describe('material-thermostat-card-editor', () => {
     expect(cfg.show_current_as_primary).to.equal(undefined);
   });
 
+  it('_baseChanged sets and clears current_temperature_entity', async () => {
+    const el = await mount();
+    const cap = captureEvents('config-changed');
+    const form = el.shadowRoot!.querySelector('ha-form')!;
+    emitValueChanged(form, { entity: 'climate.test', current_temperature_entity: 'sensor.room' });
+    let cfg = (cap.events[0].detail as any).config;
+    expect(cfg.current_temperature_entity).to.equal('sensor.room');
+    expect((el as any)._baseData.current_temperature_entity).to.equal('sensor.room');
+    emitValueChanged(form, { entity: 'climate.test', current_temperature_entity: '' });
+    cap.stop();
+    cfg = (cap.events[1].detail as any).config;
+    expect('current_temperature_entity' in cfg).to.equal(false);
+  });
+
+  it('offers a temperature sensor picker with a helper text', async () => {
+    const el = await mount();
+    const form = el.shadowRoot!.querySelector('ha-form') as any;
+    const field = form.schema.find((s: any) => s.name === 'current_temperature_entity');
+    expect(field.selector).to.deep.equal({ entity: { domain: 'sensor', device_class: 'temperature' } });
+    expect((el as any)._computeHelper({ name: 'current_temperature_entity' })).to.contain('dial');
+  });
+
   it('_computeLabel returns labels for each base schema field', async () => {
     const el = await mount();
     const cl = (el as any)._computeLabel;
     expect(cl({ name: 'entity' })).to.contain('Climate');
+    expect(cl({ name: 'current_temperature_entity' })).to.equal('Current temperature sensor');
     expect(cl({ name: 'name' })).to.equal('Name');
     expect(cl({ name: 'theme' })).to.equal('Theme');
     expect(cl({ name: 'show_current_as_primary' })).to.contain('primary');
@@ -243,7 +266,7 @@ describe('material-thermostat-card-editor', () => {
   it('groups style fields, supplies defaults/helpers, and prunes default selections', async () => {
     const el = await mount();
     const form = el.shadowRoot!.querySelector('ha-form') as any;
-    const style = form.schema[3];
+    const style = form.schema.find((s: any) => s.type === 'expandable');
     expect(style).to.include({ name: '', type: 'expandable', title: 'Style', flatten: true, icon: 'mdi:palette-outline' });
     expect(style.schema.map((s: any) => s.name)).to.deep.equal(['dial_style', 'show_current_as_primary', 'font']);
     expect(style.schema[0].selector.select.mode).to.equal('dropdown');

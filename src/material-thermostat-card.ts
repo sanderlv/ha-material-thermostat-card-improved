@@ -172,6 +172,7 @@ export class MaterialThermostatCard extends LitElement implements LovelaceCard {
   /** Entities that should trigger a re-render when their state changes. */
   private _trackedEntityIds(): string[] {
     const ids = new Set<string>([this._config.entity]);
+    if (this._config.current_temperature_entity) ids.add(this._config.current_temperature_entity);
     const fl = this._config.feels_like;
     if (fl?.temperature) ids.add(fl.temperature);
     if (fl?.humidity) ids.add(fl.humidity);
@@ -186,18 +187,35 @@ export class MaterialThermostatCard extends LitElement implements LovelaceCard {
   /**
    * The current temperature to display on the dial: the computed feels-like
    * value in the system unit when enabled and both sensors read numerically,
-   * else the climate's own
-   * `current_temperature`.
+   * else the `current_temperature_entity` sensor when it reads numerically,
+   * else the climate's own `current_temperature`.
    * @param fallback the climate entity's current_temperature
    */
   private _displayCurrent(fallback: number | undefined): number | undefined {
     const fl = this._config.feels_like;
-    if (primaryDomain(this._config.entity) === 'water_heater' || !fl?.show_as_current || !fl.temperature || !fl.humidity) return fallback;
-    const t = parseReading(this.hass?.states?.[fl.temperature]?.state);
-    const rh = parseReading(this.hass?.states?.[fl.humidity]?.state);
-    if (t === undefined || rh === undefined) return fallback;
-    const tC = toCelsius(t, sensorTempUnit(this.hass, fl.temperature));
-    return fromCelsius(feelsLikeC(tC, rh), systemTempUnit(this.hass));
+    if (primaryDomain(this._config.entity) !== 'water_heater' && fl?.show_as_current && fl.temperature && fl.humidity) {
+      const t = parseReading(this.hass?.states?.[fl.temperature]?.state);
+      const rh = parseReading(this.hass?.states?.[fl.humidity]?.state);
+      if (t !== undefined && rh !== undefined) {
+        const tC = toCelsius(t, sensorTempUnit(this.hass, fl.temperature));
+        return fromCelsius(feelsLikeC(tC, rh), systemTempUnit(this.hass));
+      }
+    }
+    return this._sensorCurrent() ?? fallback;
+  }
+
+  /**
+   * The `current_temperature_entity` reading in the system unit, or undefined
+   * when the option is unset or the sensor does not read numerically.
+   */
+  private _sensorCurrent(): number | undefined {
+    const id = this._config.current_temperature_entity;
+    if (!id) return undefined;
+    const t = parseReading(this.hass?.states?.[id]?.state);
+    if (t === undefined) return undefined;
+    const sensorUnit = sensorTempUnit(this.hass, id);
+    const systemUnit = systemTempUnit(this.hass);
+    return sensorUnit === systemUnit ? t : fromCelsius(toCelsius(t, sensorUnit), systemUnit);
   }
 
   /** Update for tracked entities, local state, the configured theme, or changed

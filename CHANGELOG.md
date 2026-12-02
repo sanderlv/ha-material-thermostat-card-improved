@@ -4,6 +4,16 @@ All notable changes to the **Material Thermostat Card** are documented here. Thi
 project adheres to [Semantic Versioning](https://semver.org/) and the format of
 [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+
+- `current_temperature_entity` card option: show a temperature sensor as the
+  dial's current temperature instead of the entity's own `current_temperature`.
+  The reading is converted to the system unit, falls back to the entity's value
+  when the sensor doesn't read, and an enabled `feels_like.show_as_current`
+  still takes precedence. The editor offers it as a temperature sensor picker.
+
 ## [1.11.2] — 2026-10-29
 
 ### Fixed

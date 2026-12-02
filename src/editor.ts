@@ -34,6 +34,7 @@ const select = (options: { value: string; label: string }[]) => ({
 
 const BASE_SCHEMA: FormSchemaItem[] = [
   { name: 'entity', selector: { entity: { domain: ['climate', 'water_heater'] } } },
+  { name: 'current_temperature_entity', selector: { entity: { domain: 'sensor', device_class: 'temperature' } } },
   { name: 'name', selector: { text: {} } },
   { name: 'theme', selector: { theme: {} } },
   {
@@ -157,6 +158,7 @@ export class MaterialThermostatCardEditor extends LitElement implements Lovelace
   private get _baseData() {
     return {
       entity: this._config.entity,
+      current_temperature_entity: this._config.current_temperature_entity,
       name: this._config.name,
       theme: this._config.theme,
       dial_style: this._config.dial_style ?? 'halo',
@@ -193,6 +195,8 @@ export class MaterialThermostatCardEditor extends LitElement implements Lovelace
     switch (s.name) {
       case 'entity':
         return 'Climate or water heater entity (required)';
+      case 'current_temperature_entity':
+        return 'Current temperature sensor';
       case 'name':
         return 'Name';
       case 'theme':
@@ -220,6 +224,8 @@ export class MaterialThermostatCardEditor extends LitElement implements Lovelace
    */
   private _computeHelper = (s: FormSchemaItem): string | undefined => {
     switch (s.name) {
+      case 'current_temperature_entity':
+        return "Optional. Shown on the dial instead of the entity's own current temperature.";
       case 'dial_style':
         return 'Halo glows in the mode colour; Minimal has no glow; Google Home adds a flat dial background like the Google Home app.';
       case 'font':
@@ -246,6 +252,8 @@ export class MaterialThermostatCardEditor extends LitElement implements Lovelace
       font: data.font === 'rounded' ? undefined : data.font,
       show_current_as_primary: data.show_current_as_primary || undefined,
     };
+    if (data.current_temperature_entity) config.current_temperature_entity = data.current_temperature_entity;
+    else delete config.current_temperature_entity;
     this._emit(config);
   }
 
