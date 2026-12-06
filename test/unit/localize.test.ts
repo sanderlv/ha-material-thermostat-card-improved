@@ -7,8 +7,13 @@ import {
   formatAttributeValue,
   formatEntityState,
   formatNumber,
+  hassLanguage,
+  isLanguageMap,
+  localizeFeature,
   localizeKey,
   numberLocale,
+  pickLanguage,
+  resolveText,
 } from '../../src/localize';
 
 const state = climateState() as HassEntity;
@@ -179,5 +184,70 @@ describe('localization helpers', () => {
     expect(entityDisplayName(undefined, undefined, 'climate.missing')).to.equal('climate.missing');
     expect(entityDisplayName(makeHass(), climateState({ friendly_name: undefined }) as HassEntity, 'climate.unnamed')).to.equal('climate.unnamed');
     expect(entityDisplayName(undefined, climateState({ friendly_name: '' }) as HassEntity, 'climate.empty')).to.equal('');
+  });
+});
+
+describe('per-language texts', () => {
+  it('recognizes only non-empty maps of language codes to strings', () => {
+    for (const value of [{ en: 'Mode', nl: 'Modus' }, { 'pt-BR': 'Modo' }, { en_GB: 'Mode' }, { 'zh-Hans': '模式' }]) {
+      expect(isLanguageMap(value)).to.equal(true);
+    }
+    for (const value of [undefined, null, '', 'Mode', 3, [], ['en'], {}, { type: 'device' }, { en: 1 }, { en: 'Mode', type: 'x' }]) {
+      expect(isLanguageMap(value)).to.equal(false);
+    }
+  });
+
+  it("reads the user's language from locale, then the legacy language field", () => {
+    expect(hassLanguage(hassWith({ locale: { language: 'nl' }, language: 'en' }))).to.equal('nl');
+    expect(hassLanguage(hassWith({ locale: {}, language: 'de' }))).to.equal('de');
+    expect(hassLanguage(hassWith({ language: undefined }))).to.equal(undefined);
+    expect(hassLanguage(undefined)).to.equal(undefined);
+  });
+
+  it('picks the exact language, then the base language, then English, then the first entry', () => {
+    const map = { en: 'Mode', nl: 'Modus', 'pt-BR': 'Modo' };
+    expect(pickLanguage(map, 'nl')).to.equal('Modus');
+    expect(pickLanguage(map, 'nl-BE')).to.equal('Modus');
+    expect(pickLanguage(map, 'pt_br')).to.equal('Modo');
+    expect(pickLanguage(map, 'fr')).to.equal('Mode');
+    expect(pickLanguage(map, undefined)).to.equal('Mode');
+    expect(pickLanguage({ nl: 'Modus', de: 'Modus (de)' }, 'fr')).to.equal('Modus');
+  });
+
+  it('resolves maps and passes plain texts through', () => {
+    expect(resolveText({ en: 'Defrost', nl: 'Ontdooien' }, 'nl')).to.equal('Ontdooien');
+    expect(resolveText('Defrost', 'nl')).to.equal('Defrost');
+    expect(resolveText(undefined, 'nl')).to.equal(undefined);
+  });
+
+  it('keeps a feature without per-language texts as the same object', () => {
+    const feature = { type: 'input-select', entity: 'select.x', label: 'Vanes', options: [{ value: 'Up', label: 'Up' }], entities: 'x' };
+    expect(localizeFeature(feature, 'nl')).to.equal(feature);
+  });
+
+  it("resolves a feature's label, name and list labels without mutating the config", () => {
+    const feature = {
+      type: 'input-select',
+      label: { en: 'Vanes', nl: 'Lamellen' },
+      name: { en: 'Outdoor', nl: 'Buiten' },
+      options: [{ value: 'Up', label: { en: 'Up', nl: 'Hoog' } }, { value: 'Down', label: 'Low' }, null],
+      entities: [{ entity: 'switch.a', label: { en: 'Eco', nl: 'Zuinig' } }],
+      items: [{ entity: 'sensor.b' }],
+    };
+    const copy = JSON.parse(JSON.stringify(feature));
+    const out = localizeFeature(feature, 'nl') as any;
+    expect(out).to.not.equal(feature);
+    expect(out.label).to.equal('Lamellen');
+    expect(out.name).to.equal('Buiten');
+    expect(out.options).to.deep.equal([{ value: 'Up', label: 'Hoog' }, { value: 'Down', label: 'Low' }, null]);
+    expect(out.options[1]).to.equal(feature.options[1]);
+    expect(out.entities).to.deep.equal([{ entity: 'switch.a', label: 'Zuinig' }]);
+    expect(out.items).to.equal(feature.items);
+    expect(feature).to.deep.equal(copy);
+  });
+
+  it('resolves a per-language card name before asking HA', () => {
+    const hass = hassWith({ locale: { language: 'nl' }, formatEntityName: () => { throw new Error('must not call'); } });
+    expect(entityDisplayName(hass, state, state.entity_id, { en: 'Office AC', nl: 'Airco Kantoor' })).to.equal('Airco Kantoor');
   });
 });

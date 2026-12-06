@@ -179,6 +179,32 @@ use Home Assistant's translations. Numbers follow your Home Assistant number-for
 (for example, a decimal comma with German formatting). User label overrides take precedence.
 The visual editor's own strings remain English.
 
+### Per-language texts
+
+Every text you type yourself — the card `name`, a feature `label`,
+an option `label`, an `EntityItem` `label` and an `entity-tile` `name` — can also be a map
+of language codes. Each user then sees the text for their own Home Assistant language: the
+exact language (`nl-BE`), else its base language (`nl`), else English, else the first entry.
+Handy when household members use different languages:
+
+```yaml
+features:
+  - type: input-select
+    entity: select.ac_vanes_up_down
+    label:
+      en: Vane up/down
+      nl: Lamellen op/neer
+    options:
+      - value: Up
+        label: { en: Up, nl: Hoog }
+  - type: entity-tile
+    entity: binary_sensor.ac_defrost
+    name: { en: Defrost, nl: Ontdooien }
+```
+
+Per-language texts are YAML-only: the visual editor shows them read-only. On/off values of
+`entity-tile` follow the user's language as well.
+
 ## Card options
 
 | Option                    | Type                            | Default     | Description                                                                                                                                                                                                                     |
@@ -373,7 +399,7 @@ Add any number of rows under `features:`. Each entry has a `type` and type‑spe
 | `display`   | `climate-*`, `water-heater-operation-modes`, `input-select`, `switch-group`       | `icons` \| `dropdown` \| `tile` | `icons`                                                                               | Render the selector as an icon row, a dropdown, or a Google‑Home‑style **tile**                                                                                                                      |
 | `display`   | `water-heater-away-mode`                                                          | `icons` \| `tile`               | `icons`                                                                               | Render the away toggle as an icon or tile; no dropdown                                                                                                                                               |
 | `include`   | `climate-*`, `water-heater-operation-modes`                                       | list of strings                 | all available values                                                                  | Non-empty allow-list: show only these available values, in this order unless `order` overrides it. `[]` applies no filter                                                                            |
-| `label`     | `climate-*`, `water-heater-*`, `input-select`, `switch-group/list`, `button-list` | string                          | —                                                                                     | Optional **title** — rendered above the control in `icons`/`dropdown` modes, and as the **tile's title line** in `tile` mode; mode-selector tile titles fall back to HA's translated attribute label |
+| `label`     | `climate-*`, `water-heater-*`, `input-select`, `switch-group/list`, `button-list` | string or [per-language map](#per-language-texts) | —                                                                                     | Optional **title** — rendered above the control in `icons`/`dropdown` modes, and as the **tile's title line** in `tile` mode; mode-selector tile titles fall back to HA's translated attribute label |
 | `width`     | **all** feature types                                                             | positive number                 | `50` (`entity-tile`, including `icon`) · `100` (all others, including selector tiles) | Optional percentage, e.g. `50`; rounded to the nearest 10, then clamped to 10–100. Non-positive/non-numeric uses the type's default — see [Layout](#layout--responsiveness)                          |
 | `alignment` | **all** feature types                                                             | `left` \| `center` \| `right`   | `left`                                                                                | Position the whole feature in unused row space, only when it is the row's only visible feature. Does not change width, text alignment or chip order                                                  |
 
@@ -721,7 +747,7 @@ Used by `switch-group.entities`, `switch-list.entities`, `button-list.items`, an
 | Key      | Type   | Default           | Description                                                                                                                                                                                                               |
 | -------- | ------ | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `entity` | string | —                 | Entity id **(required)**                                                                                                                                                                                                  |
-| `label`  | string | friendly name     | Display label                                                                                                                                                                                                             |
+| `label`  | string or [per-language map](#per-language-texts) | friendly name     | Display label                                                                                                                                                                                                             |
 | `icon`   | string | varies by feature | Optional, e.g. `mdi:leaf`. `sensor-list`: no icon unless set; `switch-group`: explicit or entity icon; `switch-list`/`button-list`: explicit → entity icon → fixed `mdi:toggle-switch-variant` / `mdi:gesture-tap-button` |
 | `color`  | string | theme accent      | Optional CSS color, e.g. `'#4caf50'`; accent of the selected switch in `switch-group` with `display: tile`. Ignored by `switch-list`, `button-list`, and `sensor-list`                                                    |
 

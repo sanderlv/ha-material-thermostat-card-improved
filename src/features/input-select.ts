@@ -4,6 +4,7 @@ import type { HomeAssistant } from 'custom-card-helpers';
 import type { FeatureDisplay, OptionOverride, SelectorItem } from '../types';
 import { prettyLabel, orderValues } from '../theme';
 import './selector-row';
+import { hassLanguage, resolveText } from '../localize';
 
 /**
  * A selector bound to an `input_select` or `select` entity. Options come from
@@ -42,7 +43,7 @@ export class MtInputSelect extends LitElement {
       .filter((v) => !overrides.get(v)?.hide)
       .map((v) => ({
         value: v,
-        label: overrides.get(v)?.label ?? prettyLabel(v),
+        label: resolveText(overrides.get(v)?.label, hassLanguage(this.hass)) ?? prettyLabel(v),
         icon: overrides.get(v)?.icon,
         active: v === state.state,
         color: overrides.get(v)?.color,

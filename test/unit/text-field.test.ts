@@ -29,6 +29,17 @@ describe('mt-text-field', () => {
     expect(input(el).getAttribute('aria-label')).to.equal('Custom title');
   });
 
+  it('shows a per-language text read-only, so the editor never overwrites it', async () => {
+    const el = await fixture<MtTextField>(
+      html`<mt-text-field .value=${{ en: 'Mode', nl: 'Modus' }} label="Title"></mt-text-field>`
+    );
+    await el.updateComplete;
+    expect(input(el).value).to.equal('en: Mode · nl: Modus');
+    expect(input(el).readOnly).to.equal(true);
+    expect(input(el).getAttribute('aria-label')).to.equal('Title');
+    expect(input(el).title).to.contain('YAML');
+  });
+
   it('coerces a nullish value to an empty string', async () => {
     const el = await fixture<MtTextField>(
       html`<mt-text-field .value=${undefined as any}></mt-text-field>`

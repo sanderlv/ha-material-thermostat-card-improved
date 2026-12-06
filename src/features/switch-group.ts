@@ -3,6 +3,7 @@ import { customElement, property } from 'lit/decorators.js';
 import type { HomeAssistant } from 'custom-card-helpers';
 import type { EntityItem, FeatureDisplay, SelectorItem } from '../types';
 import './selector-row';
+import { hassLanguage, resolveText } from '../localize';
 
 /**
  * A mutually-exclusive group of switches that behaves like the climate
@@ -24,7 +25,7 @@ export class MtSwitchGroup extends LitElement {
         const state = this.hass?.states?.[e.entity];
         return {
           value: e.entity,
-          label: e.label ?? state?.attributes.friendly_name ?? e.entity,
+          label: resolveText(e.label, hassLanguage(this.hass)) ?? state?.attributes.friendly_name ?? e.entity,
           icon: e.icon ?? state?.attributes.icon ?? 'mdi:toggle-switch-variant',
           active: state?.state === 'on',
           disabled: !state || state.state === 'unavailable',

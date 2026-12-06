@@ -6,6 +6,7 @@ import type { EntityTileFeatureConfig } from '../types';
 import { tokens, isOffValue } from '../theme';
 import { tileStyles } from './tile-styles';
 import { performTap } from '../actions';
+import { formatEntityState } from '../localize';
 
 const DOMAIN_ICONS: Record<string, string> = {
   sensor: 'mdi:gauge',
@@ -63,7 +64,7 @@ export class MtEntityTile extends LitElement {
       return unit ? `${state.state} ${unit}` : state.state;
     }
     if (['switch', 'light', 'fan', 'input_boolean', 'binary_sensor'].includes(domain)) {
-      return state.state === 'on' ? 'On' : 'Off';
+      return formatEntityState(this.hass, state);
     }
     if (['button', 'input_button', 'scene', 'script'].includes(domain)) return undefined;
     return state.state;

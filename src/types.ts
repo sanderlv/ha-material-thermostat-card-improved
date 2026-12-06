@@ -1,5 +1,8 @@
 import type { ActionConfig, LovelaceCardConfig } from 'custom-card-helpers';
 
+/** A literal text, or a map of HA language code to text (e.g. `{ en: 'Mode', nl: 'Modus' }`). */
+export type LocalizedText = string | Record<string, string>;
+
 /** How a selector feature is laid out. */
 export type FeatureDisplay = 'icons' | 'dropdown' | 'tile';
 
@@ -39,7 +42,7 @@ export type FeatureType =
  */
 export interface OptionOverride {
   value: string;
-  label?: string;
+  label?: LocalizedText;
   icon?: string;
   hide?: boolean;
   /** Accent color override (hex). Unset = the theme/default color for the option. */
@@ -49,7 +52,7 @@ export interface OptionOverride {
 /** A single entity entry for switch/button list-style features. */
 export interface EntityItem {
   entity: string;
-  label?: string;
+  label?: LocalizedText;
   icon?: string;
   /** Accent color override (hex), applied to the tile in tile display. */
   color?: string;
@@ -58,7 +61,7 @@ export interface EntityItem {
 interface BaseSelectorFeature extends FeatureLayout {
   display?: FeatureDisplay;
   /** Optional title rendered above the selector (e.g. "Fan speed"). */
-  label?: string;
+  label?: LocalizedText;
 }
 
 /** Per-option overrides plus an optional explicit display order of values. */
@@ -96,7 +99,7 @@ export interface WaterHeaterOperationFeatureConfig extends BaseSelectorFeature, 
 export interface WaterHeaterAwayFeatureConfig extends FeatureLayout {
   type: 'water-heater-away-mode';
   display?: 'icons' | 'tile';
-  label?: string;
+  label?: LocalizedText;
 }
 
 export interface ClimatePresetFeatureConfig extends BaseSelectorFeature, OrderedOptions {
@@ -106,24 +109,24 @@ export interface ClimatePresetFeatureConfig extends BaseSelectorFeature, Ordered
 export interface InputSelectFeatureConfig extends BaseSelectorFeature, OrderedOptions {
   type: 'input-select';
   entity: string;
-  label?: string;
+  label?: LocalizedText;
 }
 
 export interface SwitchGroupFeatureConfig extends BaseSelectorFeature {
   type: 'switch-group';
-  label?: string;
+  label?: LocalizedText;
   entities: EntityItem[];
 }
 
 export interface SwitchListFeatureConfig extends FeatureLayout {
   type: 'switch-list';
-  label?: string;
+  label?: LocalizedText;
   entities: EntityItem[];
 }
 
 export interface ButtonListFeatureConfig extends FeatureLayout {
   type: 'button-list';
-  label?: string;
+  label?: LocalizedText;
   items: EntityItem[];
 }
 
@@ -134,14 +137,14 @@ export interface ButtonListFeatureConfig extends FeatureLayout {
  */
 export interface SensorListFeatureConfig extends FeatureLayout {
   type: 'sensor-list';
-  label?: string;
+  label?: LocalizedText;
   items: EntityItem[];
 }
 
 export interface EntityTileFeatureConfig extends FeatureLayout {
   type: 'entity-tile';
   entity: string;
-  name?: string;
+  name?: LocalizedText;
   icon?: string;
   /** Accent color override (hex), applied to the tile in `tile` display. */
   color?: string;

@@ -244,6 +244,22 @@ describe('mt-feature-row', () => {
       expect(el.hasAttribute('hidden')).to.equal(false);
     });
 
+    it("resolves per-language texts for the user's language before rendering", async () => {
+      const hass = makeHass(
+        { 'select.vanes': entityState('select.vanes', 'Up', { options: ['Up', 'Down'] }) },
+        { locale: { language: 'nl' } } as any
+      );
+      const el = await mount(hass, {
+        type: 'input-select',
+        entity: 'select.vanes',
+        label: { en: 'Vanes up/down', nl: 'Lamellen op/neer' },
+        options: [{ value: 'Up', label: { en: 'Up', nl: 'Hoog' } }],
+      });
+      const child = el.shadowRoot!.querySelector('mt-input-select') as any;
+      expect(child.label).to.equal('Lamellen op/neer');
+      expect(child.options).to.deep.equal([{ value: 'Up', label: 'Hoog' }]);
+    });
+
     it('unknown/invalid type -> renders nothing', async () => {
       const hass = makeHass({});
       const el = await mount(hass, { type: 'totally-bogus' } as any);

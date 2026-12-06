@@ -4,6 +4,22 @@ All notable changes to the **Material Thermostat Card** are documented here. Thi
 project adheres to [Semantic Versioning](https://semver.org/) and the format of
 [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.11.2-improved.2] — 2026-12-06
+
+### Added
+
+- Per-language texts: the card `name`, feature `label`s, option `label`s, `EntityItem`
+  `label`s and the `entity-tile` `name` also accept a map of language codes, such as
+  `{ en: Mode, nl: Modus }`. Each user sees the text for their own Home Assistant
+  language (exact language, then base language, then English, then the first entry).
+  The visual editor shows these maps read-only, so it never overwrites them.
+
+### Changed
+
+- `entity-tile` on/off values for switches, lights, fans, input booleans and binary
+  sensors now come from Home Assistant, so they follow the user's language (and a binary
+  sensor's device class) instead of always reading "On"/"Off".
+
 ## [1.11.2-improved.1] — 2026-12-02
 
 First fork release, based on upstream v1.11.2.

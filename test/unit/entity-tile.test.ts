@@ -75,6 +75,15 @@ describe('mt-entity-tile', () => {
       });
     });
 
+    it("shows on/off in the user's language via HA", async () => {
+      const id = 'binary_sensor.defrost';
+      const hass = makeHass({ [id]: entityState(id, 'on') }, {
+        formatEntityState: (s: { state: string }) => (s.state === 'on' ? 'Aan' : 'Uit'),
+      } as any);
+      const el = await mount(hass, { type: 'entity-tile', entity: id, name: { en: 'Defrost', nl: 'Ontdooien' } as any });
+      expect(el.shadowRoot!.querySelector('.value')!.textContent).to.equal('Aan');
+    });
+
     const noSecondaryDomains = ['button', 'input_button', 'scene', 'script'];
     noSecondaryDomains.forEach((domain) => {
       it(`${domain} -> no secondary line`, async () => {

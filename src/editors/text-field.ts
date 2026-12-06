@@ -1,6 +1,8 @@
 import { LitElement, html, css, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
+import { isLanguageMap } from '../localize';
+import type { LocalizedText } from '../types';
 
 /**
  * A tiny text input styled as a **pill** to match {@link MtIconField} — same
@@ -11,10 +13,13 @@ import { classMap } from 'lit/directives/class-map.js';
  * lets the editor's title/label fields sit seamlessly next to the icon pill.
  *
  * Emits `value-changed` (`{ value }`, bubbles+composed) on every input.
+ *
+ * A per-language text (`{ en: 'Mode', nl: 'Modus' }`) is YAML-only: it shows
+ * read-only as `en: Mode · nl: Modus`, so the visual editor never overwrites it.
  */
 @customElement('mt-text-field')
 export class MtTextField extends LitElement {
-  @property() value = '';
+  @property({ attribute: false }) value: LocalizedText = '';
   /** Placeholder + accessible name. */
   @property() label = '';
   /** Flatten the left corners so a control (e.g. the color pill) attaches seamlessly. */
@@ -32,10 +37,21 @@ export class MtTextField extends LitElement {
   }
 
   protected render(): TemplateResult {
+    const value = this.value;
+    if (isLanguageMap(value)) {
+      return html`<input
+        type="text"
+        readonly
+        class=${classMap({ 'flat-left': this.flatLeft, 'per-language': true })}
+        .value=${Object.entries(value).map(([code, text]) => `${code}: ${text}`).join(' · ')}
+        aria-label=${this.label}
+        title="Per-language text: edit it in the YAML editor"
+      />`;
+    }
     return html`<input
       type="text"
       class=${classMap({ 'flat-left': this.flatLeft })}
-      .value=${this.value ?? ''}
+      .value=${value ?? ''}
       placeholder=${this.label}
       aria-label=${this.label}
       @input=${this._onInput}
@@ -66,6 +82,10 @@ export class MtTextField extends LitElement {
     }
     input:focus {
       border-color: var(--md-sys-color-primary, var(--primary-color));
+    }
+    input.per-language {
+      color: var(--md-sys-color-on-surface-variant, var(--secondary-text-color));
+      cursor: default;
     }
     /* Attach seamlessly to a control on the left (e.g. the color pill). */
     input.flat-left {

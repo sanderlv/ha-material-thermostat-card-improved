@@ -17,7 +17,7 @@ import {
 } from '../theme';
 import './selector-row';
 import { isUnavailable } from '../entity/adapter';
-import { formatEntityState, formatAttributeValue, formatAttributeName, localizeKey } from '../localize';
+import { formatEntityState, formatAttributeValue, formatAttributeName, hassLanguage, localizeKey, resolveText } from '../localize';
 
 export type ClimateSelectorKind = 'hvac' | 'fan' | 'swing' | 'preset' | 'swing_horizontal' | 'operation';
 
@@ -126,7 +126,7 @@ export class MtClimateSelector extends LitElement {
       .filter((v) => !overrides.get(v)?.hide)
       .map((v) => ({
         value: v,
-        label: overrides.get(v)?.label ?? (this.kind === 'hvac' || this.kind === 'operation'
+        label: resolveText(overrides.get(v)?.label, hassLanguage(this.hass)) ?? (this.kind === 'hvac' || this.kind === 'operation'
           ? formatEntityState(this.hass, state, v)
           : formatAttributeValue(this.hass, state, `${this.kind}_mode`, v)),
         icon: overrides.get(v)?.icon ?? defaultIcon(v),

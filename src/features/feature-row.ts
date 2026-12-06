@@ -3,6 +3,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import type { HomeAssistant } from 'custom-card-helpers';
 import type { FeatureConfig } from '../types';
 import { FEATURE_GAP_PX, GRID_COLUMNS, type FeaturePlacement } from '../grid';
+import { hassLanguage, localizeFeature } from '../localize';
 import './climate-selector';
 import './input-select';
 import './switch-group';
@@ -93,9 +94,9 @@ export class MtFeatureRow extends LitElement {
     this._comfortVisible = e.detail.visible;
   };
 
-  /** Route feature configuration to its renderer. @param this feature row */
+  /** Route feature configuration to its renderer, with per-language texts resolved for the user. @param this feature row */
   protected render(): TemplateResult | typeof nothing {
-    const feature = this.feature;
+    const feature = localizeFeature(this.feature, hassLanguage(this.hass));
     switch (feature.type) {
       case 'climate-hvac-modes':
       case 'climate-fan-modes':

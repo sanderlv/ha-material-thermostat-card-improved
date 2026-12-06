@@ -4,6 +4,7 @@ import type { HomeAssistant } from 'custom-card-helpers';
 import type { EntityItem, SelectorItem } from '../types';
 import { pressOrToggle } from '../actions';
 import './selector-row';
+import { hassLanguage, resolveText } from '../localize';
 
 /**
  * A row of independent buttons shown like the climate selectors (icon mode).
@@ -24,7 +25,7 @@ export class MtButtonList extends LitElement {
         const state = this.hass?.states?.[e.entity];
         return {
           value: e.entity,
-          label: e.label ?? state?.attributes.friendly_name ?? e.entity,
+          label: resolveText(e.label, hassLanguage(this.hass)) ?? state?.attributes.friendly_name ?? e.entity,
           icon: e.icon ?? state?.attributes.icon ?? 'mdi:gesture-tap-button',
           active: false,
           disabled: !state || state.state === 'unavailable',
